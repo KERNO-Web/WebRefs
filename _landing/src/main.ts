@@ -6,7 +6,7 @@ import { startCursor } from './cursor';
 import { startContact } from './contact';
 import { CATS, PROJECTS, type Cat, type Project } from './projects';
 import { visibleProjects } from './settings';
-import { CASES } from './cases';
+import { CASES, type Case } from './cases';
 import { bindCaseMedia, chapterCase, unbindCaseMedia } from './case-chapters';
 import { CLIPS } from './clips';
 import { bindPreviews } from './previews';
@@ -34,7 +34,6 @@ const shot = (p: Project, alt: string, extra = '') =>
 // the work's status sits under its title, never over the cover
 const meta = (p: Project) =>
   `<p class="meta"${p.accent ? ` style="--dot:${esc(p.accent)}"` : ''}><i aria-hidden="true"></i>${esc(status(p))}</p>`;
-const kind = (p: Project) => `<p class="kind">${esc(status(p))}</p>`;
 // short Russian words stay with the next word, never at a line end
 const glue = (s: string) =>
   s
@@ -323,52 +322,19 @@ function renderCase(slug: string) {
   const c = CASES[slug];
   if (!p || !c) return false;
   const next = list.length > 1 ? list[(i + 1) % list.length] : null;
-  // a case told through its work has its own layout (case-chapters.ts)
-  if (c.chapters) {
-    caseView.innerHTML = chapterCase(p, c, next, { esc, glue, arrow: ARROW, route: CASE_ROUTE });
-    bindCaseMedia(caseView);
-    return true;
-  }
-  const year = p.year ? `<div><dt>Год</dt><dd>${p.year}</dd></div>` : '';
-  caseView.innerHTML = `
-    <article class="case wrap">
-      <a class="case-back" href="#works">${ARROW} Все работы</a>
-      <header class="case-head">
-        ${kind(p)}
-        <h1 class="case-title">${esc(p.title)}</h1>
-        <p class="case-lead">${esc(glue(c.lead))}</p>
-        <dl class="case-meta">
-          ${year}
-          <div><dt>Стек</dt><dd>${c.stack.map(esc).join(', ')}</dd></div>
-        </dl>
-        <a class="btn btn-accent btn-lg case-open" href="${esc(p.href)}"${p.external || /^https?:/.test(p.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(c.open ?? 'Открыть проект')} ${ARROW}</a>
-      </header>
-      <figure class="case-shot">
-        <img src="${esc(p.thumbnail)}" alt="${esc(p.title)} — первый экран" width="1200" height="630" />
-      </figure>
-      <div class="case-body">
-        <section class="case-row">
-          <h2>Задача</h2>
-          <p>${esc(glue(c.task))}</p>
-        </section>
-        <section class="case-row">
-          <h2>Что сделал</h2>
-          <ul>${c.did.map((d) => `<li>${esc(glue(d))}</li>`).join('')}</ul>
-        </section>
-        <section class="case-row">
-          <h2>Что вышло</h2>
-          <p>${esc(glue(c.result))}</p>
-        </section>
-      </div>
-      ${
-        next
-          ? `<a class="case-next" href="${CASE_ROUTE}${next.slug}">
-        <span class="case-next-label">Следующий кейс</span>
-        <span class="case-next-title">${esc(next.title)} ${ARROW}</span>
-      </a>`
-          : ''
-      }
-    </article>`;
+  // every case uses the chapter layout (case-chapters.ts). A short write-up without
+  // chapters of its own gets one: the task with what was built, the cover as the
+  // opening frame, the result and the stack under «Что сделано»
+  const cc: Case = c.chapters
+    ? c
+    : {
+        ...c,
+        hero: { src: p.thumbnail, w: 1600, h: 840, alt: `${p.title}: первый экран` },
+        chapters: [{ id: 'task', title: 'Задача', lead: c.task, blocks: [{ kind: 'facts', items: c.did }] }],
+        summary: [c.result, `${c.stack.join(', ')}.`],
+      };
+  caseView.innerHTML = chapterCase(p, cc, next, { esc, glue, arrow: ARROW, route: CASE_ROUTE });
+  bindCaseMedia(caseView);
   return true;
 }
 
