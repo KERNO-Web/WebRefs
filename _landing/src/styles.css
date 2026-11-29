@@ -120,6 +120,15 @@ button {
 .btn-accent:hover {
   background: var(--accent-h);
 }
+/* a case's own accent: a light one takes dark text, a mid one is deepened under white
+   text (case-chapters.ts works both out), so the label always reads */
+.ec .btn-accent {
+  background: var(--ec-btn, var(--accent-btn));
+  color: var(--ec-on, #fff);
+}
+.ec .btn-accent:hover {
+  background: var(--ec-btn-h, var(--accent-h));
+}
 .btn-line {
   border: 1px solid var(--line);
   color: var(--text);
@@ -191,9 +200,17 @@ button {
   font-weight: 500;
   color: var(--text-2);
 }
+/* tablets: the menu keeps one line and still fits beside the buttons */
+@media (max-width: 960px) {
+  .top-nav {
+    gap: 18px;
+    font-size: 14px;
+  }
+}
 .top-nav a {
   position: relative;
   padding: 8px 0;
+  white-space: nowrap;
   transition: color 0.3s;
 }
 .top-nav a:hover,
@@ -700,8 +717,24 @@ main {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
-.feat-duo .feat-card {
-  display: block;
+/* «Смотреть кейс» stands on one line across a row, whatever the length of the text above it:
+   the description takes the spare height */
+.feat-duo .feat-card,
+.grid > .card {
+  display: flex;
+  flex-direction: column;
+}
+.feat-duo .feat-info {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.feat-duo .feat-info > .desc {
+  flex: 1 0 auto;
+}
+.grid > .card > .info {
+  flex: 1 0 auto;
+  grid-template-rows: auto auto 1fr auto;
 }
 .feat-duo .feat-card .shot {
   border-radius: 18px;
@@ -993,6 +1026,14 @@ html.has-cursor * {
 }
 html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   cursor: auto !important;
+}
+/* over a screenshot the Ø reads as part of the screen: the system arrow there (cursor.ts) */
+html.has-cursor :is(.ec-frame, .ec-phone, .ec-kv-shots, .case-shot),
+html.has-cursor :is(.ec-frame, .ec-phone, .ec-kv-shots, .case-shot) * {
+  cursor: default !important;
+}
+html.has-cursor .ec-film {
+  cursor: pointer !important;
 }
 .cur {
   position: fixed;
@@ -1512,20 +1553,12 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   gap: clamp(28px, 3vw, 44px) var(--ec-gap);
   container-type: inline-size;
 }
+/* every frame keeps its own proportions: a fixed height cut the edges off the screens */
 .ec-row {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ec-gap);
-}
-.ec-row-2 {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-}
-.ec-row .ec-frame {
-  aspect-ratio: auto;
-  height: 26.5cqw;
-}
-.ec-row-2 .ec-frame {
-  height: 21cqw;
+  align-items: start;
 }
 
 /* a loop with an annotated list beside it */
@@ -1714,8 +1747,14 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   letter-spacing: 0;
   text-transform: none;
 }
+.nw,
 .ec .nw {
   white-space: nowrap;
+}
+/* a narrow credits column may break even a domain */
+.ec-credits .nw {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- credits ---------- */
@@ -1845,6 +1884,8 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
 .ec-kv-main {
   position: relative;
   display: grid;
+  /* one column no wider than the frame: a long button label must not push the wordmark out */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
 }
 .ec-kv-badge {
@@ -1939,19 +1980,19 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   .ec-kv-key {
     width: 48px;
   }
-  .ec-phone-row {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 80%;
-    margin-inline: calc(var(--pad) * -1);
-    padding-inline: var(--pad);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--pad);
-    scrollbar-width: none;
+  .ec-kv .ec-open {
+    white-space: normal;
+    text-align: center;
   }
-  .ec-phone-row > * {
-    scroll-snap-align: start;
+  /* two phones to a row, every screen and caption whole; an odd last one sits centred */
+  .ec-phone-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+  .ec-phone-row > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 7px);
   }
   /* a screen with its own phone crop takes that crop's proportions */
   .ec-frame,
@@ -1995,6 +2036,11 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   .ec-phones {
     max-width: 520px;
   }
+  /* small screens of a form stay at their own size, not blown up to the full width */
+  .ec-trio-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
   .ec-row,
   .ec-row-2 {
     grid-template-columns: minmax(0, 1fr);
@@ -2012,15 +2058,20 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   .ec-facts {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ec-trio-side {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+  }
   .ec-open {
     justify-self: stretch;
   }
   /* the whole draft strip is too thin at phone width: keep one team and the
-     centre panel, cut exactly at the frame between the panel and the other team */
-  .ec-band .ec-frame {
+     centre panel, cut exactly at the frame between the panel and the other team.
+     Only the EPC draft: every other band keeps its whole frame */
+  .ec-band .ec-frame:has(video[data-src*='draft']) {
     aspect-ratio: 1112 / 364;
   }
-  .ec-band .ec-frame > video {
+  .ec-band .ec-frame > video[data-src*='draft'] {
     object-position: left center;
   }
   .ec-w-row {
@@ -2690,7 +2741,8 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.process li + li::before {
+/* the arrow ends its line with the step before it: a wrapped line never opens with one */
+.process li:not(:last-child)::after {
   content: '→';
   margin: 0 14px;
   font-weight: 500;
@@ -2760,7 +2812,7 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   .pause-claim br {
     display: none;
   }
-  .process li + li::before {
+  .process li:not(:last-child)::after {
     margin: 0 9px;
   }
 }
@@ -2857,6 +2909,15 @@ html:not(.js) .promo-o > * {
 .promo-h {
   font-size: 14px;
   color: var(--grey);
+}
+/* the offer in the last free cell of the grid: one column, everything stacked */
+.promo-cell {
+  grid-column: auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+}
+.promo-cell :is(.promo-t, .promo-d, .promo-a) {
+  grid-column: 1;
 }
 .promo .btn svg {
   width: 16px;
@@ -3210,4 +3271,9 @@ html.menu-open {
     transition-delay: 0s !important;
     animation: none !important;
   }
+}
+
+/* the case title takes focus on arrival (main.ts) for screen readers; no ring for that */
+.case h1:focus {
+  outline: none;
 }

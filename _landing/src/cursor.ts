@@ -9,7 +9,8 @@ export function startCursor() {
 
   const root = document.documentElement;
   const el = document.createElement('div');
-  el.className = 'cur';
+  // hidden until the mouse first moves: it must not wait in the top-left corner
+  el.className = 'cur gone';
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<i class="cur-ring"><i class="cur-slash"></i><b class="cur-label">Открыть</b></i>';
   document.body.appendChild(el);
@@ -27,10 +28,12 @@ export function startCursor() {
     const ink = Boolean(t?.closest('.contact, [data-cursor-ink]'));
     const link = !card && Boolean(t?.closest('a, button, summary, label, [role="button"]'));
     const text = Boolean(t?.closest('input, textarea, select, [contenteditable="true"]'));
+    // over a screenshot in a case the Ø looks like part of the screen: the system arrow takes over
+    const shot = !card && Boolean(t?.closest('.ec-frame, .ec-phone, .ec-kv-shots, .case-shot'));
     el.classList.toggle('on-card', Boolean(card));
     el.classList.toggle('on-link', link);
     el.classList.toggle('ink', ink);
-    el.classList.toggle('off', text);
+    el.classList.toggle('off', text || shot);
   };
 
   addEventListener(

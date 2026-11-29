@@ -36,7 +36,21 @@ const meta = (p: Project) =>
   `<p class="meta"${p.accent ? ` style="--dot:${esc(p.accent)}"` : ''}><i aria-hidden="true"></i>${esc(status(p))}</p>`;
 const kind = (p: Project) => `<p class="kind">${esc(status(p))}</p>`;
 // short Russian words stay with the next word, never at a line end
-const glue = (s: string) => s.replace(/(^|[\s(«])(в|к|с|у|о|а|и|я|на|по|за|из|от|до|для|не|но|же|без)\s/gi, '$1$2\u00a0').replace(/\s—/g, '\u00a0—');
+const glue = (s: string) =>
+  s
+    .replace(/(^|[\s(«])(в|во|к|ко|с|со|у|о|об|обо|а|и|я|на|по|за|из|от|до|для|не|ни|но|же|без|при|про|под|над|или|через)\s/gi, '$1$2 ')
+    .replace(/\s—/g, ' —');
+// the static copy in index.html follows the same rule as the rendered cards
+function glueStatic() {
+  const home = document.getElementById('home');
+  if (!home) return;
+  const walk = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const v = n.nodeValue ?? '';
+    const g = glue(v);
+    if (g !== v) n.nodeValue = g;
+  }
+}
 
 /* ---------- pinned project and the rest of the grid ---------- */
 
@@ -203,7 +217,9 @@ function renderGrid(rest: Project[]) {
         </div>
       </a>`,
     );
-  cards.splice(at, 0, promo());
+  // an odd count would leave the last row half empty: the offer takes that cell instead
+  if (rest.length > 1 && rest.length % 2 === 1) cards.push(promo().replace('class="promo rv"', 'class="promo promo-cell rv"'));
+  else cards.splice(at, 0, promo());
   document.getElementById('grid')!.innerHTML = cards.join('');
   bindPromo();
   observeReveals();
@@ -296,6 +312,8 @@ function observeReveals() {
 const caseView = document.getElementById('case')!;
 // where the visitor was on the homepage, so «back» lands on the same card
 let homeScroll = 0;
+// the card a case was opened from and where it stood on screen: the way back lands on it
+let homeCard: { slug: string; top: number } | null = null;
 
 function renderCase(slug: string) {
   const all = visibleProjects();
@@ -368,7 +386,11 @@ async function route() {
   const isAdmin = hash === ADMIN_ROUTE;
   const slug = hash.startsWith(CASE_ROUTE) ? hash.slice(CASE_ROUTE.length) : '';
   const isCase = Boolean(slug) && renderCase(slug);
-  if (view === 'home' && (isAdmin || isCase)) homeScroll = scrollY;
+  if (view === 'home' && (isAdmin || isCase)) {
+    homeScroll = scrollY;
+    const card = isCase ? home.querySelector<HTMLElement>(`a[href="${CASE_ROUTE}${slug}"]`) : null;
+    homeCard = card ? { slug, top: card.getBoundingClientRect().top } : null;
+  }
   const prev = view;
   view = isAdmin ? 'admin' : isCase ? 'case' : 'home';
   document.documentElement.classList.toggle('admin-mode', isAdmin);
@@ -387,12 +409,18 @@ async function route() {
   } else if (isCase) {
     document.title = `${PROJECTS.find((p) => p.slug === slug)!.title} — кейс KERNØ`;
     jump(0);
+    // a screen reader starts from the new page, not from the link that led here
+    const h1 = caseView.querySelector<HTMLElement>('h1');
+    h1?.setAttribute('tabindex', '-1');
+    h1?.focus({ preventScroll: true });
   } else {
     document.title = 'KERNØ — дизайн и разработка';
     // back from a case: return to the card the visitor left from
     if (prev !== 'home') {
       const target = hash.length > 1 && !hash.startsWith('#/') ? document.querySelector(hash) : null;
-      if (prev === 'case' && hash === '#works' && homeScroll) jump(homeScroll);
+      const card = prev === 'case' && homeCard ? home.querySelector<HTMLElement>(`a[href="${CASE_ROUTE}${homeCard.slug}"]`) : null;
+      if (card && (hash === '#works' || !hash)) jump(scrollY + card.getBoundingClientRect().top - homeCard!.top);
+      else if (prev === 'case' && hash === '#works' && homeScroll) jump(homeScroll);
       else if (target) target.scrollIntoView({ behavior: 'instant' });
       else jump(homeScroll);
     }
@@ -441,6 +469,7 @@ Promise.race([
 ])
   .catch(() => {})
   .then(() => requestAnimationFrame(() => requestAnimationFrame(show)));
+glueStatic();
 route();
 renderCats();
 render();

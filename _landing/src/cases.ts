@@ -108,7 +108,7 @@ export const CASES: Record<string, Case> = {
     ],
     stack: ['Next.js', 'PostgreSQL', 'Prisma', 'Docker'],
     result: 'Приложение открыто 17 ноября 2026. Чемпионат идёт до 27 декабря, общий призовой фонд 300 тысяч рублей.',
-    open: 'Чемпионат на сайте Альфа-Банка',
+    open: 'Чемпионат на сайте банка',
     brand: {
       badge: ALFA + 'badge.svg',
       badgeAlt: 'Альфа-Банк',

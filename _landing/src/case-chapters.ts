@@ -15,6 +15,40 @@ interface Helpers {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+// The case's button in its accent, with a label that reads (WCAG 4.5:1). A light accent
+// (Roblox ice blue, Fate Die gold) takes near-black text; a mid one (EPC red, the
+// Legends violet) keeps white text and is deepened just enough for it. A case in the
+// client's identity (Alfa) keeps the brand red untouched: the bank's colour comes first.
+const INK: [number, number, number] = [11, 11, 14];
+const lum = (c: number[]) =>
+  c
+    .map((v) => v / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a: number[], b: number[]) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+const hex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+export function buttonColors(accent: string) {
+  const m = /^#?([\da-f]{6})$/i.exec(accent);
+  if (!m) return '';
+  const c = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+  const white = [255, 255, 255];
+  if (ratio(c, white) >= 4.5) return '';
+  if (ratio(c, INK) >= 7) {
+    const h = c.map((v) => v + (255 - v) * 0.18);
+    return `;--ec-on:${hex(INK)};--ec-btn-h:${hex(h)}`;
+  }
+  let k = 0;
+  let d = c;
+  while (ratio(d, white) < 4.6 && k < 0.6) {
+    k += 0.02;
+    d = c.map((v) => v * (1 - k));
+  }
+  return `;--ec-btn:${hex(d)};--ec-btn-h:${hex(d.map((v) => v * 0.88))}`;
+}
+
 export function chapterCase(p: Project, c: Case, next: Project | null, h: Helpers) {
   const { esc, glue, arrow } = h;
   // hyphenated words (тай-брейк, плей-офф, epc-tournament.com) never break at the hyphen
@@ -92,7 +126,11 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
     `<ol class="ec-index ${cls}">
       ${chapters.map((ch, i) => `<li><a href="${h.route}${p.slug}" data-jump="ec-${esc(ch.id)}"><span class="ec-num">${pad(i + 1)}</span>${t(ch.title)}</a></li>`).join('')}
     </ol>`;
-  const openBtn = `<a class="btn btn-accent btn-lg ec-open" href="${esc(p.href)}"${external}>${esc(c.open ?? 'Открыть проект')} ${arrow}</a>`;
+  // a case whose opening film is the work itself plays it in place instead of opening the bare file
+  const plays = Boolean(c.hero?.film);
+  const openBtn = plays
+    ? `<a class="btn btn-accent btn-lg ec-open" href="${h.route}${p.slug}" data-play>${esc(c.open ?? 'Смотреть ролик')} ${arrow}</a>`
+    : `<a class="btn btn-accent btn-lg ec-open" href="${esc(p.href)}"${external}>${esc(c.open ?? 'Открыть проект')} ${arrow}</a>`;
 
   // the client's key visual: the frame and corners of the event's own landing, the bank's
   // badge, the wordmark as the title, two real phone screens and the WASD keys
@@ -116,7 +154,7 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
       <nav class="ec-kv-nav" aria-label="Главы кейса">${index('ec-kv-index')}</nav>`;
 
   return `
-    <article class="case ec wrap${c.brand ? ' ec-branded' : ''}" style="--ec:${esc(p.accent ?? '#ff2a2a')}">
+    <article class="case ec wrap${c.brand ? ' ec-branded' : ''}" style="--ec:${esc(p.accent ?? '#ff2a2a')}${c.brand ? '' : buttonColors(p.accent ?? '#ff2a2a')}">
       <a class="case-back" href="#works">${arrow} Все работы</a>
       ${c.brand ? brandHead(c.brand) : `<header class="ec-head">
         <div class="ec-head-main">
@@ -240,6 +278,16 @@ export function bindCaseMedia(root: HTMLElement) {
     a.addEventListener('click', (e) => {
       e.preventDefault();
       document.getElementById(a.dataset.jump!)?.scrollIntoView({ behavior: quiet() ? 'auto' : 'smooth' });
+    }),
+  );
+  // «Смотреть ролик»: the film is already on the page, so the button plays it there
+  root.querySelectorAll<HTMLAnchorElement>('[data-play]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const film = root.querySelector<HTMLVideoElement>('.ec-hero video.ec-film');
+      if (!film) return;
+      e.preventDefault();
+      film.scrollIntoView({ behavior: quiet() ? 'auto' : 'smooth', block: 'center' });
+      film.play().catch(() => {});
     }),
   );
   io?.disconnect();
