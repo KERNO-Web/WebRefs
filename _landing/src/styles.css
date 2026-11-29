@@ -1315,6 +1315,12 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   height: calc(var(--ec-cut) * 4.5);
   pointer-events: none;
 }
+.ec-frame > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ec-frame > picture > img,
 .ec-frame > img,
 .ec-frame > video {
   display: block;
@@ -1497,6 +1503,7 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: left top;
 }
 
 /* two rows of two; heights follow the grid's own width so the crops hold */
@@ -1750,6 +1757,208 @@ html.has-cursor :is(input, textarea, select, [contenteditable='true']) {
   max-width: 60ch;
   font-size: var(--ec-small);
   color: var(--grey);
+}
+
+/* a branded case keeps its lists plain: the corner mark stays on chapter numbers only */
+.ec-branded .ec-list li {
+  padding-left: 0;
+}
+.ec-branded .ec-list li::before {
+  display: none;
+}
+
+/* «Что сделано» sits right above the credits, as one closing block */
+.ec-summary .ec-list {
+  gap: 12px;
+}
+.ec-summary + .ec-credits {
+  margin-top: clamp(48px, 5vw, 72px);
+}
+
+/* phone screens in a row, each with its caption */
+.ec-phone-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ec-gap);
+  max-width: 880px;
+  align-items: start;
+}
+/* the row with the chapter's points beside it */
+.ec-phones-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+  gap: 40px var(--gap);
+  align-items: start;
+}
+.ec-phones-aside .ec-phone-row {
+  max-width: none;
+}
+
+/* ---------- a case in the client's identity (cases.ts `brand`) ----------
+   Alfa Cyber Cup: the black of the event's own landing with its frame
+   (a thin red line, heavier corners), the bank's badge, the wordmark
+   as the title, two real phone screens and the WASD keys of the key visual. */
+.ec-kv {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px var(--gap);
+  align-items: center;
+  margin-top: clamp(24px, 3vw, 40px);
+  padding: clamp(48px, 5.6vw, 80px) clamp(24px, 5.6vw, 80px);
+  overflow: hidden;
+  background: #0a0a0b;
+}
+.ec-kv-hud {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid color-mix(in srgb, var(--ec) 36%, transparent);
+  pointer-events: none;
+}
+.ec-kv-hud i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 0 solid var(--ec);
+}
+.ec-kv-hud .tl {
+  left: -1px;
+  top: -1px;
+  border-width: 2px 0 0 2px;
+}
+.ec-kv-hud .tr {
+  right: -1px;
+  top: -1px;
+  border-width: 2px 2px 0 0;
+}
+.ec-kv-hud .bl {
+  left: -1px;
+  bottom: -1px;
+  border-width: 0 0 2px 2px;
+}
+.ec-kv-hud .br {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 2px 2px 0;
+}
+.ec-kv-main {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+.ec-kv-badge {
+  width: clamp(128px, 11vw, 168px);
+  height: auto;
+}
+.ec-kv-title {
+  width: min(100%, 560px);
+  margin: clamp(28px, 3.2vw, 44px) 0 0;
+}
+.ec-kv-title img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ec-kv .ec-kind {
+  margin: clamp(28px, 3vw, 40px) 0 0;
+}
+.ec-kv .ec-lead {
+  margin-top: 12px;
+}
+.ec-kv .ec-open {
+  margin-top: 32px;
+}
+.ec-kv-shots {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ec-gap);
+  align-items: start;
+  width: 100%;
+  max-width: 680px;
+  padding: 0 9%;
+}
+.ec-kv-key {
+  position: absolute;
+  width: clamp(52px, 5.6vw, 84px);
+  height: auto;
+  pointer-events: none;
+}
+.ec-kv-key-1 {
+  left: 0;
+  bottom: 14%;
+  rotate: -8deg;
+}
+.ec-kv-key-2 {
+  right: 0;
+  top: 12%;
+  rotate: 8deg;
+}
+.ec-kv-nav {
+  margin-top: clamp(24px, 3vw, 40px);
+}
+.ec-kv-index {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.ec-kv-index a {
+  height: 100%;
+}
+
+@media (max-width: 1100px) {
+  .ec-kv-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ec-phones-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 860px) {
+  .ec-kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ec-kv-shots {
+    max-width: 400px;
+  }
+  .ec-kv-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .ec-kv {
+    padding: 56px 24px 32px;
+  }
+  .ec-kv-hud {
+    inset: 8px;
+  }
+  .ec-kv-shots {
+    padding: 0 7%;
+  }
+  .ec-kv-key {
+    width: 48px;
+  }
+  .ec-phone-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: var(--pad);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad);
+    scrollbar-width: none;
+  }
+  .ec-phone-row > * {
+    scroll-snap-align: start;
+  }
+  /* a screen with its own phone crop takes that crop's proportions */
+  .ec-frame,
+  .ec-row .ec-frame,
+  .ec-row-2 .ec-frame {
+    aspect-ratio: var(--rm, var(--r));
+  }
 }
 
 @media (max-width: 1100px) {

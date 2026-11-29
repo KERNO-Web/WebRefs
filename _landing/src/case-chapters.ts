@@ -24,12 +24,16 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
   const external = p.external || /^https?:/.test(p.href) ? ' target="_blank" rel="noopener"' : '';
 
   const media = (m: CaseMedia, cls = '') => {
-    const ratio = `--r:${m.w}/${m.h}`;
+    // a screen with a phone crop of its own swaps to it at phone width (styles.css: --rm)
+    const ratio = `--r:${m.w}/${m.h}` + (m.m ? `;--rm:${m.m.w}/${m.m.h}` : '');
+    const img = `<img src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async" />`;
     const inner = m.film
       ? `<video class="ec-film" src="${esc(m.src)}" poster="${esc(m.poster ?? '')}" width="${m.w}" height="${m.h}" controls playsinline preload="none" aria-label="${esc(m.alt)}"></video>`
       : m.poster
       ? `<video class="ec-video" data-src="${esc(m.src)}" poster="${esc(m.poster)}" width="${m.w}" height="${m.h}" muted playsinline loop preload="none" aria-label="${esc(m.alt)}"></video>`
-      : `<img src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async" />`;
+      : m.m
+      ? `<picture><source media="(max-width: 760px)" srcset="${esc(m.m.src)}" width="${m.m.w}" height="${m.m.h}" />${img}</picture>`
+      : img;
     return `<figure class="ec-m ${cls}">
       <div class="${m.phone ? 'ec-phone' : 'ec-frame'}" style="${ratio}">${inner}</div>
       ${m.caption ? `<figcaption>${t(m.caption)}</figcaption>` : ''}
@@ -72,27 +76,59 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
           </div>
           <figcaption>${t(b.caption)}</figcaption>
         </figure>`;
+      case 'phones': {
+        const row = `<div class="ec-phone-row">${b.items.map((m) => media(m)).join('')}</div>`;
+        return b.points
+          ? `<div class="ec-phones-aside">${row}<ul class="ec-list">${b.points.map((x) => `<li>${t(x)}</li>`).join('')}</ul></div>`
+          : row;
+      }
       case 'facts':
         return `<ul class="ec-list ec-facts">${b.items.map((x) => `<li>${t(x)}</li>`).join('')}</ul>`;
     }
   };
 
+  const kind = `${p.label ?? (p.real ? 'Коммерческий проект' : 'Авторский концепт')}${p.year ? `, ${p.year}` : ''}`;
+  const index = (cls = '') =>
+    `<ol class="ec-index ${cls}">
+      ${chapters.map((ch, i) => `<li><a href="${h.route}${p.slug}" data-jump="ec-${esc(ch.id)}"><span class="ec-num">${pad(i + 1)}</span>${t(ch.title)}</a></li>`).join('')}
+    </ol>`;
+  const openBtn = `<a class="btn btn-accent btn-lg ec-open" href="${esc(p.href)}"${external}>${esc(c.open ?? 'Открыть проект')} ${arrow}</a>`;
+
+  // the client's key visual: the frame and corners of the event's own landing, the bank's
+  // badge, the wordmark as the title, two real phone screens and the WASD keys
+  const brandHead = (b: NonNullable<Case['brand']>) => `
+      <header class="ec-kv">
+        <div class="ec-kv-hud" aria-hidden="true">
+          <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+        </div>
+        <div class="ec-kv-main">
+          <img class="ec-kv-badge" src="${esc(b.badge)}" alt="${esc(b.badgeAlt)}" width="128" height="54" />
+          <h1 class="ec-kv-title"><img src="${esc(b.wordmark)}" alt="${esc(p.title)}" width="${b.wordmarkW}" height="${b.wordmarkH}" /></h1>
+          <p class="ec-kind">${kind}</p>
+          <p class="ec-lead">${t(c.lead)}</p>
+          ${openBtn}
+        </div>
+        <div class="ec-kv-shots">
+          ${b.phones.map((m, i) => `<div class="ec-phone ec-kv-phone ec-kv-phone-${i + 1}" style="--r:${m.w}/${m.h}"><img src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.w}" height="${m.h}" decoding="async" /></div>`).join('')}
+          ${(b.keys ?? []).map((k, i) => `<img class="ec-kv-key ec-kv-key-${i + 1}" src="${esc(k)}" alt="" aria-hidden="true" width="160" height="160" />`).join('')}
+        </div>
+      </header>
+      <nav class="ec-kv-nav" aria-label="Главы кейса">${index('ec-kv-index')}</nav>`;
+
   return `
-    <article class="case ec wrap" style="--ec:${esc(p.accent ?? '#ff2a2a')}">
+    <article class="case ec wrap${c.brand ? ' ec-branded' : ''}" style="--ec:${esc(p.accent ?? '#ff2a2a')}">
       <a class="case-back" href="#works">${arrow} Все работы</a>
-      <header class="ec-head">
+      ${c.brand ? brandHead(c.brand) : `<header class="ec-head">
         <div class="ec-head-main">
-          <p class="ec-kind">${p.label ?? (p.real ? 'Коммерческий проект' : 'Авторский концепт')}${p.year ? `, ${p.year}` : ''}</p>
+          <p class="ec-kind">${kind}</p>
           <h1 class="case-title">${esc(p.title)}</h1>
           <p class="ec-lead">${t(c.lead)}</p>
         </div>
         <div class="ec-head-side">
-          <ol class="ec-index">
-            ${chapters.map((ch, i) => `<li><a href="${h.route}${p.slug}" data-jump="ec-${esc(ch.id)}"><span class="ec-num">${pad(i + 1)}</span>${t(ch.title)}</a></li>`).join('')}
-          </ol>
-          <a class="btn btn-accent btn-lg ec-open" href="${esc(p.href)}"${external}>${esc(c.open ?? 'Открыть проект')} ${arrow}</a>
+          ${index()}
+          ${openBtn}
         </div>
-      </header>
+      </header>`}
       ${c.hero ? `<div class="ec-hero">${media(c.hero)}</div>` : ''}
       ${chapters
         .map(
@@ -110,6 +146,14 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
       </section>`,
         )
         .join('')}
+      ${
+        c.summary
+          ? `<section class="ec-credits ec-summary">
+        <h2>Что сделано</h2>
+        <ul class="ec-list">${c.summary.map((x) => `<li>${t(x)}</li>`).join('')}</ul>
+      </section>`
+          : ''
+      }
       ${
         c.credits
           ? `<section class="ec-credits">

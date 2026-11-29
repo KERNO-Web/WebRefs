@@ -25,7 +25,7 @@ export interface Project {
   external?: boolean;
 }
 
-export type Cat = 'sites' | 'apps' | 'bots' | 'auto';
+export type Cat = 'sites' | 'apps' | 'bots' | 'auto' | 'games';
 
 /** Filter chips on the homepage, in display order. */
 export const CATS: { id: Cat; name: string }[] = [
@@ -33,6 +33,7 @@ export const CATS: { id: Cat; name: string }[] = [
   { id: 'apps', name: 'Продукты' },
   { id: 'bots', name: 'Боты' },
   { id: 'auto', name: 'Автоматизация' },
+  { id: 'games', name: 'Игры и моды' },
 ];
 
 export const PROJECTS: Project[] = [
@@ -84,7 +85,7 @@ export const PROJECTS: Project[] = [
   {
     id: 27,
     slug: 'snowrelay',
-    cats: ['apps'],
+    cats: ['games'],
     label: 'Игра для Roblox',
     title: 'Снежная эстафета',
     description:
@@ -99,7 +100,7 @@ export const PROJECTS: Project[] = [
   {
     id: 26,
     slug: 'fatedie',
-    cats: ['apps'],
+    cats: ['games'],
     label: 'Мод для Minecraft',
     title: 'Fate Die',
     description:

@@ -7,8 +7,6 @@
     "alfacup",
     "legends",
     "skyrust",
-    "snowrelay",
-    "fatedie",
     "sorrymama",
     "kvit",
     "zelevarnya",
@@ -30,7 +28,9 @@
     "witcher",
     "ranked",
     "route",
-    "nexus"
+    "nexus",
+    "snowrelay",
+    "fatedie"
   ],
   "hidden": [
     "ranked",
