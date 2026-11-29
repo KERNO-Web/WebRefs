@@ -80,7 +80,7 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
       <a class="case-back" href="#works">${arrow} Все работы</a>
       <header class="ec-head">
         <div class="ec-head-main">
-          <p class="ec-kind">${p.real ? 'Коммерческий проект' : 'Авторский концепт'}${p.year ? `, ${p.year}` : ''}</p>
+          <p class="ec-kind">${p.label ?? (p.real ? 'Коммерческий проект' : 'Авторский концепт')}${p.year ? `, ${p.year}` : ''}</p>
           <h1 class="case-title">${esc(p.title)}</h1>
           <p class="ec-lead">${t(c.lead)}</p>
         </div>
