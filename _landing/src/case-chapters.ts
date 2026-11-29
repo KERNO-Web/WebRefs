@@ -25,7 +25,9 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
 
   const media = (m: CaseMedia, cls = '') => {
     const ratio = `--r:${m.w}/${m.h}`;
-    const inner = m.poster
+    const inner = m.film
+      ? `<video class="ec-film" src="${esc(m.src)}" poster="${esc(m.poster ?? '')}" width="${m.w}" height="${m.h}" controls playsinline preload="none" aria-label="${esc(m.alt)}"></video>`
+      : m.poster
       ? `<video class="ec-video" data-src="${esc(m.src)}" poster="${esc(m.poster)}" width="${m.w}" height="${m.h}" muted playsinline loop preload="none" aria-label="${esc(m.alt)}"></video>`
       : `<img src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async" />`;
     return `<figure class="ec-m ${cls}">
@@ -217,5 +219,5 @@ export function bindCaseMedia(root: HTMLElement) {
 export function unbindCaseMedia() {
   io?.disconnect();
   io = null;
-  document.querySelectorAll<HTMLVideoElement>('video.ec-video').forEach((v) => v.pause());
+  document.querySelectorAll<HTMLVideoElement>('video.ec-video, video.ec-film').forEach((v) => v.pause());
 }

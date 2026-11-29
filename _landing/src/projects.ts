@@ -82,6 +82,21 @@ export const PROJECTS: Project[] = [
     external: true,
   },
   {
+    id: 27,
+    slug: 'snowrelay',
+    cats: ['apps'],
+    label: 'Игра для Roblox',
+    title: 'Снежная эстафета',
+    description:
+      'Новогодняя Roblox-игра для корпоратива: забег по трассе, которая собирается заново каждый раунд, спуск на санках и битва за подарки под ёлками.',
+    thumbnail: 'covers/snowrelay.jpg',
+    href: 'cases/snowrelay/film.mp4',
+    tags: ['Roblox', 'Luau', 'Корпоратив'],
+    year: 2026,
+    accent: '#7cc4ff',
+    external: true,
+  },
+  {
     id: 26,
     slug: 'fatedie',
     cats: ['apps'],
