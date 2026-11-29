@@ -46,7 +46,8 @@ export const PROJECTS: Project[] = [
     description:
       'Веб-приложение киберчемпионата Альфа-Банка для сотрудников и их семей: команды, заявки на турниры по Dota 2, CS2 и LoL, коины, уровни и админка.',
     thumbnail: 'covers/alfacup.jpg',
-    href: 'https://www.alfacybercup2026.ru/',
+    // the app itself is closed to employees: the only public link is the bank's own page
+    href: 'https://alfabank.sale/alfadigital/alfa-cyber-cup/?utm_source=tg&utm_medium=post&utm_campaign=teh_brend_alfa_cyber_cup&utm_content=rf&utm_term=alfa_gamers_club',
     tags: ['Киберспорт', 'Веб-приложение', 'PWA'],
     year: 2026,
     accent: '#ef3124',
@@ -86,6 +87,7 @@ export const PROJECTS: Project[] = [
     id: 27,
     slug: 'snowrelay',
     cats: ['games'],
+    real: true,
     label: 'Игра для Roblox',
     title: 'Снежная эстафета',
     description:

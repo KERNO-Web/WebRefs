@@ -1,36 +1,36 @@
 {
   "featured": [
-    "sorrymama",
-    "nexus"
+    "alfacup",
+    "epc"
   ],
   "order": [
     "alfacup",
+    "epc",
+    "facemail",
     "legends",
     "skyrust",
+    "snowrelay",
     "sorrymama",
+    "roman",
+    "geekradar",
+    "orderradar",
+    "fatedie",
     "kvit",
     "zelevarnya",
     "servicebot",
     "crm",
     "assistant",
-    "roman",
-    "afterimage",
-    "facemail",
-    "epc",
-    "orderradar",
-    "geekradar",
     "miniapp",
+    "afterimage",
     "noctis",
     "null",
     "lumi",
     "brightline",
     "key01",
     "witcher",
-    "ranked",
-    "route",
     "nexus",
-    "snowrelay",
-    "fatedie"
+    "ranked",
+    "route"
   ],
   "hidden": [
     "ranked",
