@@ -46,12 +46,12 @@ export const PROJECTS: Project[] = [
     description:
       'Веб-приложение киберчемпионата Альфа-Банка для сотрудников и их семей: команды, заявки на турниры по Dota 2, CS2 и LoL, коины, уровни и админка.',
     thumbnail: 'covers/alfacup.jpg',
-    // the app itself is closed to employees: the only public link is the bank's own page
-    href: 'https://alfabank.sale/alfadigital/alfa-cyber-cup/?utm_source=tg&utm_medium=post&utm_campaign=teh_brend_alfa_cyber_cup&utm_content=rf&utm_term=alfa_gamers_club',
+    // the app is closed to the bank's employees and the bank has no public page for it:
+    // no link at all, the case says access is given on the client's request
+    href: '',
     tags: ['Киберспорт', 'Веб-приложение', 'PWA'],
     year: 2026,
     accent: '#ef3124',
-    external: true,
   },
   {
     id: 24,

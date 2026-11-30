@@ -128,7 +128,11 @@ export function chapterCase(p: Project, c: Case, next: Project | null, h: Helper
     </ol>`;
   // a case whose opening film is the work itself plays it in place instead of opening the bare file
   const plays = Boolean(c.hero?.film);
-  const openBtn = plays
+  // a closed work with no public address: a quiet line instead of a button
+  const lock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const openBtn = !p.href && !plays
+    ? `<p class="ec-open ec-access">${lock}${esc(c.open ?? 'Доступ по запросу')}</p>`
+    : plays
     ? `<a class="btn btn-accent btn-lg ec-open" href="${h.route}${p.slug}" data-play>${esc(c.open ?? 'Смотреть ролик')} ${arrow}</a>`
     : `<a class="btn btn-accent btn-lg ec-open" href="${esc(p.href)}"${external}>${esc(c.open ?? 'Открыть проект')} ${arrow}</a>`;
 
