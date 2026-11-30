@@ -297,8 +297,8 @@ export const CASES: Record<string, Case> = {
             kind: 'band',
             media: {
               src: LPL + 'site-results.webp',
-              w: 2160,
-              h: 1410,
+              w: 1968,
+              h: 1387,
               alt: 'Match Center: результаты серий сезона',
               caption: 'Match Center. Расписание и счёт приходят из таблицы организатора раз в 2 минуты, сыгранные серии уходят в Results.',
             },
